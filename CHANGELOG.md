@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.1.0 — unreleased
+## v3.1.0 — 2026-12-22
 
 Adds an opt-out for the monitoring resources and ships the v3.0.1 fix below
 (v3.0.1 was never tagged; **use v3.1.0 or later, never v3.0.0**). Backwards
