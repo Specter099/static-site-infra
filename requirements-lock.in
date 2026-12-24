@@ -10,7 +10,7 @@
 aws-cdk-lib>=2.244,<2.271
 constructs>=10.6,<10.9
 cdk-nag>=2.37.55,<3
-pytest>=9.0.2,<9.2.0
+pytest>=9.0.2,<9.3.0
 ruff~=0.6
 pip-audit~=2.7
 boto3~=1.34
