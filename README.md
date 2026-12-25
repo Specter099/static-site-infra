@@ -20,7 +20,7 @@ Reusable AWS CDK construct for hosting static websites on S3 + CloudFront.
 In your `infra/requirements.txt`:
 
 ```
-git+https://github.com/Specter099/static-site-infra.git@v3.1.0
+git+https://github.com/Specter099/static-site-infra.git@v4.0.0
 ```
 
 ### Example `app.py`
@@ -34,7 +34,7 @@ from specter_static_site import StaticSiteStack
 
 app = cdk.App()
 
-StaticSiteStack(
+stack = StaticSiteStack(
     app,
     "MyStack",
     domain_name=app.node.try_get_context("domainName"),
@@ -54,7 +54,14 @@ StaticSiteStack(
 cdk.Tags.of(app).add("Project", "MySite")
 cdk.Tags.of(app).add("Environment", "Production")
 cdk.Tags.of(app).add("ManagedBy", "CDK")
-cdk.Aspects.of(app).add(AwsSolutionsChecks())
+# cdk-nag 3 runs as a policy-validation plugin and fails synth on any
+# unacknowledged finding, warnings included. The library acknowledges the
+# findings it owns; geo restriction (CFR1) and WAF (CFR2) are your call.
+cdk.Validations.of(stack).acknowledge(
+    cdk.Acknowledgment(id="AwsSolutions-CFR1", reason="Public site, open to every country."),
+    cdk.Acknowledgment(id="AwsSolutions-CFR2", reason="Static content; WAF not needed."),
+)
+cdk.Validations.of(app).add_plugins(AwsSolutionsChecks(app))
 
 app.synth()
 ```

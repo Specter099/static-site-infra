@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from aws_cdk import (  # noqa: I001
+    Acknowledgment,
     Annotations,
     BundlingOptions,
     CfnOutput,
@@ -13,6 +14,7 @@ from aws_cdk import (  # noqa: I001
     RemovalPolicy,
     Stack,
     Token,
+    Validations,
     aws_certificatemanager as acm,
     aws_cloudfront as cloudfront,
     aws_cloudfront_origins as origins,
@@ -29,7 +31,6 @@ from aws_cdk import (  # noqa: I001
     aws_sns as sns,
     aws_sns_subscriptions as sns_subscriptions,
 )
-from cdk_nag import NagSuppressions
 from constructs import Construct
 
 _AUTH_DIR = Path(__file__).parent / "auth"
@@ -455,14 +456,11 @@ class StaticSiteStack(Stack):
                     alarm_topic.add_subscription(
                         sns_subscriptions.EmailSubscription(alarm_email)
                     )
-                NagSuppressions.add_resource_suppressions(
-                    alarm_topic,
-                    [
-                        {
-                            "id": "AwsSolutions-SNS2",
-                            "reason": "CloudWatch alarms cannot publish to topics encrypted with the AWS-managed aws/sns key, and a customer-managed KMS key adds standing cost disproportionate to alarm-notification metadata.",
-                        }
-                    ],
+                Validations.of(alarm_topic).acknowledge(
+                    Acknowledgment(
+                        id="AwsSolutions-SNS2",
+                        reason="CloudWatch alarms cannot publish to topics encrypted with the AWS-managed aws/sns key, and a customer-managed KMS key adds standing cost disproportionate to alarm-notification metadata.",
+                    ),
                 )
             alarm_action = cw_actions.SnsAction(alarm_topic)
 
@@ -576,33 +574,27 @@ class StaticSiteStack(Stack):
             )
 
         # cdk-nag suppressions for accepted deviations
-        NagSuppressions.add_resource_suppressions(
-            distribution,
-            [
-                {
-                    "id": "AwsSolutions-CFR3",
-                    "reason": "CloudFront standard logging is incompatible with the Free pricing plan (returns HTTP 400). S3 access logging is active at the origin bucket layer via S3AccessLogsBucket.",
-                }
-            ],
+        Validations.of(distribution).acknowledge(
+            Acknowledgment(
+                id="AwsSolutions-CFR3",
+                reason="CloudFront standard logging is incompatible with the Free pricing plan (returns HTTP 400). S3 access logging is active at the origin bucket layer via S3AccessLogsBucket.",
+            ),
         )
         # BucketDeployment creates a singleton Custom Resource Lambda at the stack level
         # (not under the deploy construct), so these must be suppressed at the stack level.
-        NagSuppressions.add_stack_suppressions(
-            self,
-            [
-                {
-                    "id": "AwsSolutions-IAM4",
-                    "reason": "CDK BucketDeployment L2 construct attaches AWSLambdaBasicExecutionRole to its internal singleton Lambda service role; not configurable without replacing the construct.",
-                },
-                {
-                    "id": "AwsSolutions-IAM5",
-                    "reason": "CDK BucketDeployment L2 construct requires wildcard S3 permissions on its internal Lambda role to deploy assets; not configurable without replacing the construct.",
-                },
-                {
-                    "id": "AwsSolutions-L1",
-                    "reason": "CDK BucketDeployment L2 construct manages its own internal Lambda runtime version; not configurable without replacing the construct.",
-                },
-            ],
+        Validations.of(self).acknowledge(
+            Acknowledgment(
+                id="AwsSolutions-IAM4",
+                reason="CDK BucketDeployment L2 construct attaches AWSLambdaBasicExecutionRole to its internal singleton Lambda service role; not configurable without replacing the construct.",
+            ),
+            Acknowledgment(
+                id="AwsSolutions-IAM5",
+                reason="CDK BucketDeployment L2 construct requires wildcard S3 permissions on its internal Lambda role to deploy assets; not configurable without replacing the construct.",
+            ),
+            Acknowledgment(
+                id="AwsSolutions-L1",
+                reason="CDK BucketDeployment L2 construct manages its own internal Lambda runtime version; not configurable without replacing the construct.",
+            ),
         )
 
         CfnOutput(

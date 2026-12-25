@@ -592,3 +592,71 @@ def test_malformed_cognito_user_pool_id_requires_explicit_region(tmp_path):
             cognito_client_secret_arn=_TEST_SECRET_ARN,
             cognito_domain="d.auth.us-east-1.amazoncognito.com",
         )
+
+
+# --------------------------------------------------------------------------- #
+# cdk-nag 3                                                                   #
+# --------------------------------------------------------------------------- #
+
+_CERT_ARN = "arn:aws:acm:us-east-1:123456789012:certificate/test-cert"
+# Geo restriction and WAF are the consumer's call, so the library leaves them
+# for the app to acknowledge.
+_CONSUMER_ACKS = (
+    cdk.Acknowledgment(id="AwsSolutions-CFR1", reason="test: geo restriction is the app's call"),
+    cdk.Acknowledgment(id="AwsSolutions-CFR2", reason="test: WAF is the app's call"),
+)
+
+
+def _mkdir(path):
+    path.mkdir()
+    return path
+
+
+def _nag_synth(tmp_path, *, consumer_acks=True, **kwargs):
+    from cdk_nag import AwsSolutionsChecks
+
+    app = cdk.App(outdir=str(tmp_path / "cdk.out"))
+    stack = StaticSiteStack(
+        app,
+        "NagStack",
+        domain_name="example.com",
+        dist_path=make_dist(_mkdir(tmp_path / "dist")),
+        certificate_arn=_CERT_ARN,
+        env=cdk.Environment(account="123456789012", region="us-east-1"),
+        **kwargs,
+    )
+    if consumer_acks:
+        cdk.Validations.of(stack).acknowledge(*_CONSUMER_ACKS)
+    cdk.Validations.of(app).add_plugins(AwsSolutionsChecks(app))
+    return app.synth()
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {},
+        {"enable_monitoring": False},
+        pytest.param(
+            {
+                "cognito_user_pool_id": "us-east-1_TestPool",
+                "cognito_client_id": "c",
+                "cognito_client_secret_arn": _TEST_SECRET_ARN,
+                "cognito_domain": "d.auth.us-east-1.amazoncognito.com",
+            },
+            marks=pytest.mark.skipif(
+                not _HAS_DOCKER, reason="Lambda@Edge bundling requires a local Docker daemon"
+            ),
+        ),
+    ],
+    ids=["default", "no-monitoring", "cognito"],
+)
+def test_cdk_nag_3_finds_nothing_the_library_owns(tmp_path, kwargs):
+    # cdk-nag 3 fails synth on any unacknowledged error or warning.
+    _nag_synth(tmp_path, **kwargs)
+
+
+def test_cdk_nag_3_leaves_geo_and_waf_to_the_app(tmp_path):
+    with pytest.raises(RuntimeError, match="ValidationFailed"):
+        _nag_synth(tmp_path, consumer_acks=False)
+    report = (tmp_path / "cdk.out" / "validation-report.json").read_text()
+    assert "AwsSolutions-CFR1" in report and "AwsSolutions-CFR2" in report
