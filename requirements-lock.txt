@@ -22,8 +22,10 @@ botocore==1.45.6
     # via
     #   boto3
     #   s3transfer
-cachecontrol==0.15.0
-    # via pip-audit
+cachecontrol[filecache]==0.15.0
+    # via
+    #   cachecontrol
+    #   pip-audit
 cattrs==26.2.1
     # via jsii
 cdk-nag==3.1.0
@@ -78,8 +80,6 @@ packaging==26.4
     #   pip-audit
     #   pip-requirements-parser
     #   pytest
-pip==26.3
-    # via pip-api
 pip-api==0.0.35
     # via pip-audit
 pip-audit==2.10.1
@@ -123,12 +123,10 @@ requests==2.34.2
     #   pip-audit
 rich==15.0.0
     # via pip-audit
-ruff==0.17.6
+ruff==0.17.8
     # via -r requirements-lock.in
 s3transfer==0.19.3
     # via boto3
-setuptools==84.2.1
-    # via -r requirements-lock.in
 six==1.17.0
     # via python-dateutil
 sortedcontainers==2.4.0
