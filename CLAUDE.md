@@ -63,7 +63,7 @@ tests/
 - **CloudFront**: OAC-based origin access, HTTPS redirect, security response headers (optional CSP via custom policy). Only 404 rewrites to `/index.html` (SPA support); 403 surfaces as-is so auth/OAC failures stay visible.
 - **Cognito auth** (optional): All four Cognito params must be provided together or omitted. Lambda@Edge handles the OIDC authorization code flow with PKCE + nonce, CSRF state cookies (`__Host-`-prefixed), JWT validation, refresh-token rotation, and sign-out revocation. The client secret is fetched from Secrets Manager (us-east-1) at cold start. Requires the stack in us-east-1 (validated at synth).
 - **CloudWatch**: Dashboard with error rate and request graphs. Alarms on 5xx (>5%) and 4xx (>10%) error rates, wired to an SNS topic (alarm + OK actions).
-- **cdk-nag**: Suppressions are documented inline for CDK-managed resources (BucketDeployment Lambda, logging circularity, SNS topic encryption).
+- **cdk-nag** (v3): Suppressions are `Validations.of(...).acknowledge(Acknowledgment(...))` calls documented inline for CDK-managed resources (BucketDeployment Lambda, logging circularity, SNS topic encryption). Geo restriction (CFR1) and WAF (CFR2) are left for the consuming app to acknowledge.
 
 ## Breaking changes in v3
 

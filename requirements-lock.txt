@@ -26,7 +26,7 @@ cachecontrol==0.15.0
     # via pip-audit
 cattrs==26.2.1
     # via jsii
-cdk-nag==2.38.2
+cdk-nag==3.1.0
     # via -r requirements-lock.in
 certifi==2026.11.20
     # via requests
@@ -138,9 +138,7 @@ tomli==2.5.0
 tomli-w==1.2.0
     # via pip-audit
 typeguard==2.13.3
-    # via
-    #   cdk-nag
-    #   jsii
+    # via jsii
 typing-extensions==4.16.0
     # via
     #   cattrs

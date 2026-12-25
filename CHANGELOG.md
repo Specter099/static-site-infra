@@ -1,5 +1,31 @@
 # Changelog
 
+## v4.0.0 — 2026-12-25
+
+Moves the library to cdk-nag 3. **Breaking for consuming apps**: cdk-nag 3
+removes `NagSuppressions` and no longer runs as an Aspect. No AWS resource
+changes: the synthesized templates differ only in suppression metadata.
+
+### Changed
+
+- Dependencies: `cdk-nag>=3.1,<4` (was `>=2.37.55,<3`) and
+  `aws-cdk-lib>=2.257,<2.280` (was `>=2.244`), since cdk-nag 3 needs
+  aws-cdk-lib 2.257 or later.
+- The library's own suppressions (BucketDeployment Lambda IAM4/IAM5/L1,
+  CloudFront logging CFR3, alarm topic SNS2) are now
+  `Validations.of(...).acknowledge(...)` with the same reasons.
+
+### Upgrade notes (v3.x → v4.0.0)
+
+- Raise your app's `aws-cdk-lib` to 2.257 or later and `cdk-nag` to 3.1.
+- Replace `cdk.Aspects.of(app).add(AwsSolutionsChecks())` with
+  `cdk.Validations.of(app).add_plugins(AwsSolutionsChecks(app))`.
+- Replace your own `NagSuppressions.add_*_suppressions(...)` calls with
+  `cdk.Validations.of(construct).acknowledge(cdk.Acknowledgment(id=..., reason=...))`.
+- cdk-nag 3 fails synth on warnings too. The distribution raises CFR1 (geo
+  restriction) and CFR2 (WAF) warnings, which v2 only printed: acknowledge
+  them on your stack, or add the restriction or web ACL. See the README example.
+
 ## v3.1.0 — 2026-12-22
 
 Adds an opt-out for the monitoring resources and ships the v3.0.1 fix below
