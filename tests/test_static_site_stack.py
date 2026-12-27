@@ -89,6 +89,17 @@ def test_synth_with_certificate_arn(tmp_path):
     )
 
 
+def test_distribution_requires_tls_1_3(tmp_path):
+    stack, _ = _synth(
+        tmp_path,
+        certificate_arn="arn:aws:acm:us-east-1:123456789012:certificate/test-cert",
+    )
+    dists = assertions.Template.from_stack(stack).find_resources("AWS::CloudFront::Distribution")
+    (dist,) = dists.values()
+    cert = dist["Properties"]["DistributionConfig"]["ViewerCertificate"]
+    assert cert["MinimumProtocolVersion"] == "TLSv1.3_2025"
+
+
 def test_synth_with_hosted_zone(tmp_path):
     _, assembly = _synth(
         tmp_path,

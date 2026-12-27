@@ -403,6 +403,7 @@ class StaticSiteStack(Stack):
             ),
             domain_names=[domain_name, f"www.{domain_name}"],
             certificate=certificate,
+            minimum_protocol_version=cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025,
             default_root_object="index.html",
             # Only rewrite 404 to index.html (SPA routing). Surface 403 as-is so
             # real auth/OAC failures are visible in CloudFront 4xx alarms rather
