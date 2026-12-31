@@ -4,13 +4,13 @@ attrs==26.1.0
     # via
     #   cattrs
     #   jsii
-aws-cdk-asset-awscli-v1==2.2.292
+aws-cdk-asset-awscli-v1==2.2.298
     # via aws-cdk-lib
 aws-cdk-asset-node-proxy-agent-v6==2.1.3
     # via aws-cdk-lib
-aws-cdk-cloud-assembly-schema==54.26.0
+aws-cdk-cloud-assembly-schema==55.7.0
     # via aws-cdk-lib
-aws-cdk-lib==2.270.0
+aws-cdk-lib==2.279.0
     # via
     #   -r requirements-lock.in
     #   cdk-nag
@@ -22,8 +22,10 @@ botocore==1.45.6
     # via
     #   boto3
     #   s3transfer
-cachecontrol==0.15.0
-    # via pip-audit
+cachecontrol[filecache]==0.15.0
+    # via
+    #   cachecontrol
+    #   pip-audit
 cattrs==26.2.1
     # via jsii
 cdk-nag==3.1.0
@@ -78,8 +80,6 @@ packaging==26.4
     #   pip-audit
     #   pip-requirements-parser
     #   pytest
-pip==26.3
-    # via pip-api
 pip-api==0.0.35
     # via pip-audit
 pip-audit==2.10.1
@@ -127,8 +127,6 @@ ruff==0.17.8
     # via -r requirements-lock.in
 s3transfer==0.19.3
     # via boto3
-setuptools==84.2.1
-    # via -r requirements-lock.in
 six==1.17.0
     # via python-dateutil
 sortedcontainers==2.4.0
